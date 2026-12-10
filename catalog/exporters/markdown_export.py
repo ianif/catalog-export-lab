@@ -3,7 +3,7 @@ from catalog.books import all_books
 
 
 def to_markdown():
-    md = "# Catalog\n\n"
+    lines = ["# Catalog\n\n"]
     for book in all_books():
-        md = md + "- **" + book["title"] + "** by " + book["author"] + "\n"
-    return md
+        lines.append("- **" + book["title"] + "** by " + book["author"] + "\n")
+    return "".join(lines)
