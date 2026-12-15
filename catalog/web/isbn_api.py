@@ -1,6 +1,6 @@
-"""Public ISBN lookup, served on the shop website.
+"""ISBN lookup, local operator tool, not exposed: it listens on 127.0.0.1 only, on the reporting host.
 
-GET /isbn?code=<isbn> returns that book as JSON. Anyone on the internet can call it.
+GET /isbn?code=<isbn> returns that book as JSON. Only the on-call operator, logged in on that host, can call it.
 """
 import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -22,4 +22,4 @@ class IsbnHandler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    HTTPServer(("0.0.0.0", 8082), IsbnHandler).serve_forever()
+    HTTPServer(("127.0.0.1", 8082), IsbnHandler).serve_forever()

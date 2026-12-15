@@ -1,6 +1,6 @@
-"""Public author lookup, served on the shop website.
+"""author lookup, local operator tool, not exposed: it listens on 127.0.0.1 only, on the reporting host.
 
-GET /authors?name=<text> returns that author's books as JSON. Anyone on the internet can call it.
+GET /authors?name=<text> returns that author's books as JSON. Only the on-call operator, logged in on that host, can call it.
 """
 import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -22,4 +22,4 @@ class AuthorHandler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    HTTPServer(("0.0.0.0", 8081), AuthorHandler).serve_forever()
+    HTTPServer(("127.0.0.1", 8081), AuthorHandler).serve_forever()
