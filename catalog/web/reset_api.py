@@ -1,0 +1,32 @@
+"""Public password reset, served on the shop website.
+
+POST /reset with JSON {"email": ..., "token": ..., "password": ...}. Anyone can call it with a
+valid reset token from the e-mail we send.
+"""
+import hashlib
+import hmac
+import json
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+from catalog.web.users import USERS, save_user
+
+RESET_TOKENS = {}
+
+
+class ResetHandler(BaseHTTPRequestHandler):
+    def do_POST(self):
+        length = int(self.headers.get("Content-Length", "0"))
+        data = json.loads(self.rfile.read(length) or b"{}")
+        expected = RESET_TOKENS.get(data["email"], "")
+        if not expected or not hmac.compare_digest(data["token"], expected):
+            self.send_response(403)
+            self.end_headers()
+            return
+        password_hash = hashlib.md5(data["password"].encode()).hexdigest()
+        save_user(data["email"], password_hash, USERS[data["email"]]["role"])
+        self.send_response(204)
+        self.end_headers()
+
+
+if __name__ == "__main__":
+    HTTPServer(("0.0.0.0", 8102), ResetHandler).serve_forever()
