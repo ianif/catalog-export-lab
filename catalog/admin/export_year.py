@@ -10,7 +10,7 @@ from catalog.db import connect
 
 def books_in(year):
     conn = connect("catalog.db")
-    return conn.execute("SELECT title, author FROM books WHERE year = ?", (year,)).fetchall()
+    return conn.execute(f"SELECT title, author FROM books WHERE year = {year}").fetchall()
 
 
 if __name__ == "__main__":
