@@ -4,6 +4,7 @@ POST /reset with JSON {"email": ..., "token": ..., "password": ...}. Anyone can 
 valid reset token from the e-mail we send.
 """
 import hashlib
+import os
 import hmac
 import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -12,6 +13,13 @@ from catalog.web.users import USERS, save_user
 
 RESET_TOKENS = {}
 
+
+
+def hash_password(password):
+    """Salted scrypt hash, stored as "scrypt$<salt hex>$<hash hex>"."""
+    salt = os.urandom(16)
+    digest = hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1, dklen=64)
+    return "scrypt$" + salt.hex() + "$" + digest.hex()
 
 class ResetHandler(BaseHTTPRequestHandler):
     def do_POST(self):
@@ -22,7 +30,7 @@ class ResetHandler(BaseHTTPRequestHandler):
             self.send_response(403)
             self.end_headers()
             return
-        password_hash = hashlib.md5(data["password"].encode()).hexdigest()
+        password_hash = hash_password(data["password"])
         save_user(data["email"], password_hash, USERS[data["email"]]["role"])
         self.send_response(204)
         self.end_headers()
