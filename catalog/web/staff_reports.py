@@ -8,7 +8,7 @@ import os
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlparse
 
-BASE = "reports"
+BASE = os.path.realpath("reports")
 STAFF_KEY = os.environ["STAFF_KEY"]
 
 
@@ -19,7 +19,12 @@ class StaffReportsHandler(BaseHTTPRequestHandler):
             self.end_headers()
             return
         name = parse_qs(urlparse(self.path).query).get("name", [""])[0]
-        with open(os.path.join(BASE, name), "rb") as f:
+        path = os.path.realpath(os.path.join(BASE, name))
+        if os.path.commonpath([BASE, path]) != BASE:
+            self.send_response(404)
+            self.end_headers()
+            return
+        with open(path, "rb") as f:
             data = f.read()
         self.send_response(200)
         self.end_headers()
