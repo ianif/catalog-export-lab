@@ -8,10 +8,21 @@ import sys
 from catalog.db import connect
 
 
+ALLOWED_TABLES = {
+    "books": (
+        "DROP INDEX IF EXISTS idx_books_title",
+        "CREATE INDEX idx_books_title ON books (title)",
+    ),
+}
+
+
 def rebuild(table):
+    if table not in ALLOWED_TABLES:
+        raise ValueError("unknown table: " + repr(table))
+    drop_sql, create_sql = ALLOWED_TABLES[table]
     conn = connect("catalog.db")
-    conn.execute(f"DROP INDEX IF EXISTS idx_{table}_title")
-    conn.execute(f"CREATE INDEX idx_{table}_title ON {table} (title)")
+    conn.execute(drop_sql)
+    conn.execute(create_sql)
     conn.commit()
 
 

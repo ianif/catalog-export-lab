@@ -15,8 +15,10 @@ class SearchHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         query = parse_qs(urlparse(self.path).query)
         q = query.get("q", [""])[0]
+        pattern = f"%{q}%"
         rows = CONN.execute(
-            f"SELECT isbn, title, author, year FROM books WHERE title LIKE '%{q}%' OR author LIKE '%{q}%'"
+            "SELECT isbn, title, author, year FROM books WHERE title LIKE ? OR author LIKE ?",
+            (pattern, pattern),
         ).fetchall()
         body = json.dumps([dict(zip(("isbn", "title", "author", "year"), row)) for row in rows])
         self.send_response(200)

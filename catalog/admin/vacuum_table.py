@@ -8,9 +8,14 @@ import sys
 from catalog.db import connect
 
 
+ALLOWED_TABLES = {"books": "DELETE FROM books WHERE year < ?"}
+
+
 def vacuum(table, before_year):
+    if table not in ALLOWED_TABLES:
+        raise ValueError("unknown table: " + repr(table))
     conn = connect("catalog.db")
-    conn.execute(f"DELETE FROM {table} WHERE year < {before_year}")
+    conn.execute(ALLOWED_TABLES[table], (int(before_year),))
     conn.commit()
 
 
