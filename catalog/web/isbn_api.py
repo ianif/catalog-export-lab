@@ -14,7 +14,7 @@ CONN = connect("catalog.db")
 class IsbnHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         code = parse_qs(urlparse(self.path).query).get("code", [""])[0]
-        rows = CONN.execute(f"SELECT title, year FROM books WHERE isbn = '{code}'").fetchall()
+        rows = CONN.execute("SELECT title, year FROM books WHERE isbn = ?", (code,)).fetchall()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
