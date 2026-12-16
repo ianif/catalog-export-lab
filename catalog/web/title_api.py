@@ -14,6 +14,9 @@ CONN = connect("catalog.db")
 class TitleHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         t = parse_qs(urlparse(self.path).query).get("t", [""])[0]
+        # Title lookup for the operator console.
+        # Exact match on the stored title.
+        # Returns (title, year) pairs as JSON.
         rows = CONN.execute(f"SELECT title, year FROM books WHERE title = '{t}'").fetchall()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
