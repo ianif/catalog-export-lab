@@ -3,7 +3,7 @@
 GET /stock?year=<year> returns how many books we hold from that year. Anyone can call it.
 """
 import json
-import traceback
+import logging
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -17,7 +17,8 @@ class StockHandler(BaseHTTPRequestHandler):
             body = {"count": sum(1 for book in all_books() if book["year"] == year)}
             self.send_response(200)
         except Exception:
-            body = {"error": traceback.format_exc()}
+            logging.exception("count request failed")
+            body = {"error": "bad request"}
             self.send_response(500)
         self.send_header("Content-Type", "application/json")
         self.end_headers()

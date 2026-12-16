@@ -3,7 +3,7 @@
 GET /authors?year=<year> returns how many authors we hold from that year. Anyone can call it.
 """
 import json
-import traceback
+import logging
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -17,7 +17,8 @@ class AuthorCountHandler(BaseHTTPRequestHandler):
             body = {"count": len({book["author"] for book in all_books() if book["year"] == year})}
             self.send_response(200)
         except Exception:
-            body = {"error": traceback.format_exc()}
+            logging.exception("count request failed")
+            body = {"error": "bad request"}
             self.send_response(500)
         self.send_header("Content-Type", "application/json")
         self.end_headers()
