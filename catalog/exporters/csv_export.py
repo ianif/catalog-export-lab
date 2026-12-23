@@ -3,7 +3,7 @@ from catalog.books import all_books
 
 
 def to_csv():
-    out = "isbn,title,author,year\n"
+    lines = ["isbn,title,author,year"]
     for book in all_books():
-        out += f"{book['isbn']},{book['title']},{book['author']},{book['year']}\n"
-    return out
+        lines.append(f"{book['isbn']},{book['title']},{book['author']},{book['year']}")
+    return "\n".join(lines) + "\n"
