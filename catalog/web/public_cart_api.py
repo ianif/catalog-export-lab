@@ -14,9 +14,13 @@ class PublicCartHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         isbn = parse_qs(urlparse(self.path).query).get("isbn", [""])[0]
         try:
-            book = next(b for b in all_books() if b["isbn"] == isbn)
-            body = {"title": book["title"], "author": book["author"]}
-            self.send_response(200)
+            book = next((b for b in all_books() if b["isbn"] == isbn), None)
+            if book is None:
+                body = {"error": "book not found"}
+                self.send_response(404)
+            else:
+                body = {"title": book["title"], "author": book["author"]}
+                self.send_response(200)
         except Exception:
             body = {"error": traceback.format_exc()}
             self.send_response(500)
